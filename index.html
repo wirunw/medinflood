@@ -866,6 +866,12 @@
         // Print selected medicines
         function printSelectedMedicines() {
             const checkboxes = document.querySelectorAll('.medicine-checkbox:checked');
+            
+            if (checkboxes.length === 0) {
+                alert('กรุณาเลือกรายการยาอย่างน้อย 1 รายการ');
+                return;
+            }
+
             const selectedMedicines = Array.from(checkboxes).map(checkbox => {
                 const id = checkbox.getAttribute('data-id');
                 const name = checkbox.getAttribute('data-name');
@@ -881,22 +887,74 @@
                 <head>
                     <meta charset="UTF-8">
                     <title>รายการยาที่เลือก - คู่มือยาสำหรับสถานการณ์น้ำท่วม</title>
+                    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
                     <style>
-                        body { font-family: 'Sarabun', sans-serif; margin: 20px; }
-                        .header { text-align: center; margin-bottom: 30px; }
-                        .medicine-item { margin-bottom: 15px; padding: 10px; border: 1px solid #ddd; }
-                        .medicine-name { font-weight: bold; font-size: 16px; }
-                        .medicine-dosage { color: #666; margin: 5px 0; }
-                        .medicine-category { color: #888; font-size: 14px; }
-                        .footer { margin-top: 30px; text-align: center; font-size: 12px; color: #666; }
-                        @media print { body { margin: 10px; } }
+                        body { 
+                            font-family: 'Sarabun', sans-serif; 
+                            margin: 20px; 
+                            line-height: 1.6;
+                        }
+                        .header { 
+                            text-align: center; 
+                            margin-bottom: 30px; 
+                            border-bottom: 2px solid #2c3e50;
+                            padding-bottom: 20px;
+                        }
+                        .header h1 {
+                            color: #2c3e50;
+                            margin-bottom: 10px;
+                        }
+                        .medicine-item { 
+                            margin-bottom: 15px; 
+                            padding: 15px; 
+                            border: 1px solid #ddd; 
+                            border-radius: 8px;
+                            background-color: #f9f9f9;
+                        }
+                        .medicine-name { 
+                            font-weight: bold; 
+                            font-size: 16px; 
+                            color: #2c3e50;
+                        }
+                        .medicine-dosage { 
+                            color: #666; 
+                            margin: 5px 0; 
+                            font-size: 14px;
+                        }
+                        .medicine-category { 
+                            color: #888; 
+                            font-size: 14px; 
+                        }
+                        .footer { 
+                            margin-top: 40px; 
+                            text-align: center; 
+                            font-size: 12px; 
+                            color: #666;
+                            border-top: 1px solid #ddd;
+                            padding-top: 20px;
+                        }
+                        .summary {
+                            background-color: #e8f4fd;
+                            padding: 15px;
+                            border-radius: 8px;
+                            margin-bottom: 20px;
+                            text-align: center;
+                        }
+                        @media print { 
+                            body { margin: 10px; } 
+                            .no-print { display: none; }
+                        }
                     </style>
                 </head>
                 <body>
                     <div class="header">
-                        <h1>รายการยาสำหรับหน่วยกู้ชีพ</h1>
+                        <h1>📋 รายการยาสำหรับหน่วยกู้ชีพ</h1>
                         <p>สถานการณ์น้ำท่วม - คู่มือยาจำเป็น</p>
                         <p>วันที่พิมพ์: ${new Date().toLocaleDateString('th-TH')}</p>
+                    </div>
+                    
+                    <div class="summary">
+                        <strong>จำนวนรายการยาที่เลือก: ${selectedMedicines.length} รายการ</strong>
                     </div>
                     
                     <div class="medicine-list">
@@ -918,13 +976,22 @@
                 </html>
             `;
 
-            // Open print window
-            const printWindow = window.open('', '_blank');
+            // Create and open print window
+            const printWindow = window.open('', '_blank', 'width=800,height=600');
             printWindow.document.write(printContent);
             printWindow.document.close();
-            printWindow.focus();
-            printWindow.print();
-            printWindow.close();
+            
+            // Wait for content to load, then print
+            printWindow.onload = function() {
+                setTimeout(() => {
+                    printWindow.focus();
+                    printWindow.print();
+                    // Don't close immediately to allow user to cancel if needed
+                    setTimeout(() => {
+                        printWindow.close();
+                    }, 1000);
+                }, 500);
+            };
         }
 
         // Initialize
