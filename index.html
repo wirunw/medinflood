@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💊 คู่มือยาสำหรับสถานการณ์น้ำท่วม</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Sarabun', sans-serif; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .medicine-card { transition: all 0.3s; }
+        .medicine-card:hover { transform: translateY(-2px); box-shadow: 0 8px 16px rgba(0,0,0,0.1); }
+        .search-highlight { background-color: #fef3c7; padding: 2px 4px; border-radius: 3px; }
+        .fade-in { animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        /* Checklist Styles */
+        .check-item { transition: all 0.2s; }
+        .check-item:hover { background-color: #f8fafc; }
+        .check-item.checked { background-color: #effcf6; border-color: #22c55e; }
+        .progress-bar { transition: width 0.5s ease-in-out; }
+        .custom-checkbox input:checked + div {
+            background-color: #0ea5e9;
+            border-color: #0ea5e9;
+        }
+        .custom-checkbox input:checked + div svg {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-cyan-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-blue-600 to-cyan-600 text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-hand-holding-medical text-3xl"></i>
+                    <div>
+                        <h1 class="text-xl md:text-2xl font-bold">คู่มือยาสำหรับสถานการณ์น้ำท่วม</h1>
+                        <p class="text-xs md:text-sm opacity-90">Essential Medication Guide for Flood Situation</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-xs bg-white/20 px-3 py-1 rounded-full">
+                        <i class="fas fa-users mr-1"></i>สำหรับแพทย์/เภสัชกร/ผู้บริหาร
+                    </span>
+                </div>
+            </div>
+            
+            <!-- Tab Navigation -->
+            <div class="flex space-x-1 mt-4 bg-white/10 rounded-lg p-1">
+                <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn flex-1 py-2 px-4 rounded-md text-sm font-medium transition-all duration-200 bg-white text-blue-600">
+                    <i class="fas fa-chart-line mr-2"></i>ภาพรวม
+                </button>
+                <button onclick="switchTab('medicines')" id="tab-medicines" class="tab-btn flex-1 py-2 px-4 rounded-md text-sm font-medium transition-all duration-200 text-white hover:bg-white/20">
+                    <i class="fas fa-pills mr-2"></i>รายการยา
+                </button>
+                <button onclick="switchTab('protocol')" id="tab-protocol" class="tab-btn flex-1 py-2 px-4 rounded-md text-sm font-medium transition-all duration-200 text-white hover:bg-white/20">
+                    <i class="fas fa-clipboard-list mr-2"></i>แนวทางรักษา
+                </button>
+                <button onclick="switchTab('checklist')" id="tab-checklist" class="tab-btn flex-1 py-2 px-4 rounded-md text-sm font-medium transition-all duration-200 text-white hover:bg-white/20">
+                    <i class="fas fa-list-check mr-2"></i>Checklist
+                </button>
+                <button onclick="switchTab('poster')" id="tab-poster" class="tab-btn flex-1 py-2 px-4 rounded-md text-sm font-medium transition-all duration-200 text-white hover:bg-white/20">
+                    <i class="fas fa-image mr-2"></i>Poster
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-6">
+        
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active fade-in">
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-blue-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 text-sm">รายการยาหลัก (Main List)</p>
+                            <p class="text-3xl font-bold text-blue-600">45</p>
+                            <p class="text-xs text-gray-400 mt-1">จำเป็นสูงสุด ต้องมีในชุดกู้ชีพ</p>
+                        </div>
+                        <i class="fas fa-star text-4xl text-blue-200"></i>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-teal-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 text-sm">รายการยาสนับสนุน (Supportive)</p>
+                            <p class="text-3xl font-bold text-teal-600">31</p>
+                            <p class="text-xs text-gray-400 mt-1">สำรองสำหรับเคสต่อเนื่อง</p>
+                        </div>
+                        <i class="fas fa-plus-circle text-4xl text-teal-200"></i>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-orange-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 text-sm">ทั้งหมด</p>
+                            <p class="text-3xl font-bold text-orange-600">76</p>
+                            <p class="text-xs text-gray-400 mt-1">รายการยาทั้งหมด</p>
+                        </div>
+                        <i class="fas fa-capsules text-4xl text-orange-200"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">
+                        <i class="fas fa-chart-pie mr-2 text-blue-500"></i>สัดส่วนรายการยา
+                    </h3>
+                    <canvas id="compositionChart"></canvas>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">
+                        <i class="fas fa-chart-bar mr-2 text-green-500"></i>กลุ่มโรคหลักที่พบบ่อย
+                    </h3>
+                    <canvas id="diseaseChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Key Insights -->
+            <div class="bg-gradient-to-r from-blue-50 to-cyan-50 rounded-xl p-6 border border-blue-200">
+                <h3 class="text-lg font-bold text-gray-800 mb-4">
+                    <i class="fas fa-lightbulb mr-2 text-yellow-500"></i>ข้อมูลสำคัญสำหรับการวางแผน
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-white rounded-lg p-4">
+                        <div class="flex items-center mb-2">
+                            <span class="text-2xl mr-2">🫁</span>
+                            <h4 class="font-bold text-blue-700">ระบบหายใจ (อันดับ 1)</h4>
+                        </div>
+                        <p class="text-sm text-gray-600">พบมากที่สุดจากความชื้นและความแออัด ยาสำคัญ: Salbutamol, CPM</p>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg p-4">
+                        <div class="flex items-center mb-2">
+                            <span class="text-2xl mr-2">🤕</span>
+                            <h4 class="font-bold text-orange-700">อุบัติเหตุ (อันดับ 2)</h4>
+                        </div>
+                        <p class="text-sm text-gray-600">แผลจากการลุยน้ำและเศษวัสดุ ยาสำคัญ: Betadine, Antibiotics</p>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg p-4">
+                        <div class="flex items-center mb-2">
+                            <span class="text-2xl mr-2">🦶</span>
+                            <h4 class="font-bold text-green-700">โรคผิวหนัง</h4>
+                        </div>
+                        <p class="text-sm text-gray-600">น้ำกัดเท้า เชื้อรา มากับน้ำท่วมขัง ยาสำคัญ: Whitfield's, Clotrimazole</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Medicines Tab -->
+        <div id="medicines" class="tab-content">
+            <!-- Description Header -->
+            <div class="bg-blue-50 border-l-4 border-blue-500 rounded-xl p-6 mb-6">
+                <h3 class="text-lg font-bold text-blue-800 mb-3">
+                    <i class="fas fa-pills mr-2"></i>เลือกรายการยาสำหรับหน่วยกู้ชีพ
+                </h3>
+                <p class="text-sm text-gray-700 mb-4">
+                    เลือกรายการยาที่ต้องการนำไปใช้ในสถานการณ์น้ำท่วม สามารถค้นหาและกรองตามหมวดโรคได้ 
+                    หลังจากเลือกครบถ้วนแล้วสามารถพิมพ์รายการเพื่อนำไปเตรียมยาได้ทันที
+                </p>
+                <div class="flex justify-between items-center">
+                    <div class="text-sm text-gray-600">
+                        <span id="selectedCount">0</span> รายการที่เลือก
+                    </div>
+                    <button onclick="printSelectedMedicines()" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-bold transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed" id="printBtn" disabled>
+                        <i class="fas fa-print mr-2"></i>พิมพ์รายการยาที่เลือก
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search and Filter -->
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+                <div class="flex flex-col md:flex-row gap-4">
+                    <div class="flex-1">
+                        <div class="relative">
+                            <input type="text" id="searchInput" placeholder="ค้นหาชื่อยา..." 
+                                   class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                        </div>
+                    </div>
+                    <select id="categoryFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        <option value="">ทุกหมวดโรค</option>
+                        <option value="05">โรคทางจิตเวชและพฤติกรรม</option>
+                        <option value="06">โรคระบบประสาท</option>
+                        <option value="09">โรคระบบไหลเวียนโลหิต</option>
+                        <option value="10">โรคระบบทางเดินหายใจ</option>
+                        <option value="11">โรคระบบทางเดินอาหาร</option>
+                        <option value="12">โรคผิวหนัง</option>
+                        <option value="13">โรคกระดูกและกล้ามเนื้อ</option>
+                        <option value="20">อุบัติเหตุและการบาดเจ็บ</option>
+                    </select>
+                    <select id="listFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        <option value="">ทุกรายการ</option>
+                        <option value="main">รายการยาหลัก (Main List)</option>
+                        <option value="supportive">รายการยาสนับสนุน (Supportive List)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Medicine Cards -->
+            <div id="medicineGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Medicine cards will be inserted here by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Protocol Tab -->
+        <div id="protocol" class="tab-content">
+            <!-- Emergency Protocol -->
+            <div class="bg-red-50 border-l-4 border-red-500 rounded-xl p-6 mb-6">
+                <h3 class="text-lg font-bold text-red-800 mb-4">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>Emergency Protocol (ฉุกเฉิน)
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white rounded-lg p-4">
+                        <h4 class="font-bold text-gray-800 mb-2">🚨 Anaphylaxis/Shock</h4>
+                        <ul class="text-sm text-gray-600 space-y-1">
+                            <li>• Adrenaline 1:1000 IM 0.3-0.5 mg</li>
+                            <li>• Atropine 0.6 mg IV/IM สำหรับ Bradycardia</li>
+                            <li>• Salbutamol inhaler สำหรับ Bronchospasm</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white rounded-lg p-4">
+                        <h4 class="font-bold text-gray-800 mb-2">🩹 Severe Trauma</h4>
+                        <ul class="text-sm text-gray-600 space-y-1">
+                            <li>• Povidone-iodine ล้างแผลสด</li>
+                            <li>• NSS irrigation ล้างแผลขนาดใหญ่</li>
+                            <li>• Dicloxacillin สำหรับแผลติดเชื้อ</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Disease Categories -->
+            <div class="space-y-6">
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-lg font-bold text-blue-800 mb-4">
+                        <i class="fas fa-lungs mr-2"></i>ระบบทางเดินหายใจ (อันดับ 1)
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <h4 class="font-semibold text-gray-700 mb-2">สถานการณ์ที่พบบ่อย:</h4>
+                            <ul class="text-sm text-gray-600 space-y-1">
+                                <li>• หวัด คัดจมูก จากความชื้นสูง</li>
+                                <li>• หอบหืดกำเริบจากอากาศเย็น</li>
+                                <li>• การติดเชื้อทางเดินหายใจจากความแออัด</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-700 mb-2">ยาที่ต้องเตรียม:</h4>
+                            <ul class="text-sm text-gray-600 space-y-1">
+                                <li>• Salbutamol inhaler (ยาพ่นขยายหลอดลม)</li>
+                                <li>• Cetirizine/CPM (ยาแก้แพ้)</li>
+                                <li>• Berodual (ยาพ่นขยายหลอดลมชนิดผสม)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-lg font-bold text-orange-800 mb-4">
+                        <i class="fas fa-band-aid mr-2"></i>อุบัติเหตุและการบาดเจ็บ (อันดับ 2)
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <h4 class="font-semibold text-gray-700 mb-2">สถานการณ์ที่พบบ่อย:</h4>
+                            <ul class="text-sm text-gray-600 space-y-1">
+                                <li>• แผลบาด แผลถลอกจากการลุยน้ำ</li>
+                                <li>• บาดแผลจากเศษวัสดุในน้ำท่วม</li>
+                                <li>• แผลติดเชื้อจากน้ำสกปรก</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-700 mb-2">ยาที่ต้องเตรียม:</h4>
+                            <ul class="text-sm text-gray-600 space-y-1">
+                                <li>• Povidone-iodine (เบตาดีน)</li>
+                                <li>• Amoxicillin/Dicloxacillin (ยาฆ่าเชื้อ)</li>
+                                <li>• NSS (น้ำเกลือล้างแผล)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-lg font-bold text-green-800 mb-4">
+                        <i class="fas fa-skin mr-2"></i>โรคผิวหนัง
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <h4 class="font-semibold text-gray-700 mb-2">สถานการณ์ที่พบบ่อย:</h4>
+                            <ul class="text-sm text-gray-600 space-y-1">
+                                <li>• น้ำกัดเท้าจากการแช่น้ำนานๆ</li>
+                                <li>• กลากเกลื้อน เชื้อรา</li>
+                                <li>• ผดผื่นคันจากความชื้น</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-700 mb-2">ยาที่ต้องเตรียม:</h4>
+                            <ul class="text-sm text-gray-600 space-y-1">
+                                <li>• Whitfield's ointment (ขี้ผึ้งรักษากลากเกลื้อน)</li>
+                                <li>• Clotrimazole cream (ยาทาเชื้อรา)</li>
+                                <li>• Mupirocin (ยาทาแผลติดเชื้อแบคทีเรีย)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-lg font-bold text-purple-800 mb-4">
+                        <i class="fas fa-heartbeat mr-2"></i>โรคเรื้อรัง (NCDs)
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <h4 class="font-semibold text-gray-700 mb-2">ความสำคัญ:</h4>
+                            <ul class="text-sm text-gray-600 space-y-1">
+                                <li>• ผู้ป่วยอาจขาดยาเนื่องจากไม่สามารถออกจากบ้าน</li>
+                                <li>• ต้องเตรียมยาสำรองอย่างน้อย 5-7 วัน</li>
+                                <li>• ป้องกันภาวะแทรกซ้อนจากการขาดยา</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-700 mb-2">ยาที่ต้องเตรียม:</h4>
+                            <ul class="text-sm text-gray-600 space-y-1">
+                                <li>• Amlodipine/Enalapril (ความดันโลหิตสูง)</li>
+                                <li>• Simvastatin (ไขมันในเลือดสูง)</li>
+                                <li>• Sodium valproate (ลมชัก)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Checklist Tab -->
+        <div id="checklist" class="tab-content">
+            <!-- Progress Header -->
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold text-gray-800">
+                        <i class="fas fa-clipboard-check mr-2 text-blue-500"></i>Medical Team Protocol Checklist
+                    </h3>
+                    <div class="text-right">
+                        <div class="text-xs text-gray-500 uppercase tracking-wide">ความพร้อม</div>
+                        <div class="text-2xl font-bold text-sky-400" id="total-percent">0%</div>
+                    </div>
+                </div>
+                <div class="w-full bg-gray-200 h-2 rounded-full">
+                    <div id="global-progress" class="bg-sky-500 h-2 rounded-full progress-bar" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Section 1: Epidemiology & Triage Logic -->
+            <section class="mb-8">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-8 h-8 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-sm">1</div>
+                    <h3 class="text-lg font-bold text-slate-700">เกณฑ์ระบาดวิทยาและคัดกรอง (Triage Logic)</h3>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-slate-200">
+                    <!-- 1.1 Respiratory Priority -->
+                    <label class="check-item flex p-4 border-b border-slate-100 cursor-pointer hover:bg-sky-50">
+                        <div class="custom-checkbox pt-1 mr-4">
+                            <input type="checkbox" class="hidden task-checkbox" data-weight="20">
+                            <div class="w-5 h-5 border-2 border-slate-300 rounded flex items-center justify-center bg-white transition-colors">
+                                <svg class="w-3 h-3 text-white hidden pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2">
+                                <h4 class="font-bold text-sm text-slate-800">Prioritize Respiratory Diseases</h4>
+                                <span class="text-[10px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded font-bold">High Priority</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">ยืนยันการจัดเตรียมยาพ่น (Bronchodilators) และยาแก้แพ้เป็นลำดับแรก เนื่องจากเป็นกลุ่มโรคอันดับ 1 ในภาวะน้ำท่วม</p>
+                        </div>
+                    </label>
+
+                    <!-- 1.2 Target Population -->
+                    <label class="check-item flex p-4 cursor-pointer">
+                        <div class="custom-checkbox pt-1 mr-4">
+                            <input type="checkbox" class="hidden task-checkbox" data-weight="10">
+                            <div class="w-5 h-5 border-2 border-slate-300 rounded flex items-center justify-center bg-white transition-colors">
+                                <svg class="w-3 h-3 text-white hidden pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-sm text-slate-800">Pediatric & Geriatric Formulations</h4>
+                            <p class="text-xs text-slate-500 mt-1">คัดเลือกยาน้ำเชื่อม (Syrup/Suspension) สำหรับเด็ก และยาเม็ดที่บดเคี้ยวได้สำหรับผู้สูงอายุ ครอบคลุม Main List</p>
+                        </div>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Section 2: Essential Formulary (Clinical) -->
+            <section class="mb-8">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-8 h-8 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-sm">2</div>
+                    <h3 class="text-lg font-bold text-slate-700">บัญชียาหลักและยาช่วยชีวิต (Essential Formulary)</h3>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-slate-200">
+                    <!-- 2.1 Emergency & Anaphylaxis -->
+                    <label class="check-item flex p-4 border-b border-slate-100 cursor-pointer">
+                        <div class="custom-checkbox pt-1 mr-4">
+                            <input type="checkbox" class="hidden task-checkbox" data-weight="20">
+                            <div class="w-5 h-5 border-2 border-slate-300 rounded flex items-center justify-center bg-white transition-colors">
+                                <svg class="w-3 h-3 text-white hidden pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-sm text-slate-800">Emergency Kit (Shock/Anaphylaxis)</h4>
+                            <p class="text-xs text-slate-500 mt-1">มี Adrenaline, Atropine พร้อมใช้งานสำหรับเหตุฉุกเฉิน (แมลงสัตว์กัดต่อย/หอบหืดรุนแรง)</p>
+                        </div>
+                    </label>
+
+                    <!-- 2.2 Infectious Disease -->
+                    <label class="check-item flex p-4 border-b border-slate-100 cursor-pointer">
+                        <div class="custom-checkbox pt-1 mr-4">
+                            <input type="checkbox" class="hidden task-checkbox" data-weight="15">
+                            <div class="w-5 h-5 border-2 border-slate-300 rounded flex items-center justify-center bg-white transition-colors">
+                                <svg class="w-3 h-3 text-white hidden pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-sm text-slate-800">Infection Control (Dirty Wounds)</h4>
+                            <p class="text-xs text-slate-500 mt-1">Antibiotics ครอบคลุม Skin/Soft tissue infection (Dicloxacillin, Amoxicillin) และน้ำเกลือ (NSS) ปริมาณมาก</p>
+                        </div>
+                    </label>
+
+                    <!-- 2.3 Chronic Disease Continuity -->
+                    <label class="check-item flex p-4 cursor-pointer">
+                        <div class="custom-checkbox pt-1 mr-4">
+                            <input type="checkbox" class="hidden task-checkbox" data-weight="15">
+                            <div class="w-5 h-5 border-2 border-slate-300 rounded flex items-center justify-center bg-white transition-colors">
+                                <svg class="w-3 h-3 text-white hidden pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-sm text-slate-800">NCDs Continuity Care</h4>
+                            <p class="text-xs text-slate-500 mt-1">สำรองยาโรคเรื้อรัง (HT, DLP, Epilepsy) อย่างน้อย 5-7 วัน สำหรับผู้ป่วยที่ขาดยา (Amlodipine, Sodium Valproate)</p>
+                        </div>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Section 3: Field Operations (Logistics) -->
+            <section class="mb-8">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-8 h-8 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-sm">3</div>
+                    <h3 class="text-lg font-bold text-slate-700">การบริหารจัดการยาในภาคสนาม (Field Logistics)</h3>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-slate-200">
+                    <!-- 3.1 Packaging -->
+                    <label class="check-item flex p-4 border-b border-slate-100 cursor-pointer">
+                        <div class="custom-checkbox pt-1 mr-4">
+                            <input type="checkbox" class="hidden task-checkbox" data-weight="10">
+                            <div class="w-5 h-5 border-2 border-slate-300 rounded flex items-center justify-center bg-white transition-colors">
+                                <svg class="w-3 h-3 text-white hidden pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-sm text-slate-800">Waterproof & Labeling</h4>
+                            <p class="text-xs text-slate-500 mt-1">ยาบรรจุในซองซิปกันน้ำ 100% พร้อมฉลากยาที่ชัดเจน (ป้องกันฉลากเปื่อยยุ่ยเมื่อโดนน้ำ)</p>
+                        </div>
+                    </label>
+
+                    <!-- 3.2 Stability -->
+                    <label class="check-item flex p-4 cursor-pointer">
+                        <div class="custom-checkbox pt-1 mr-4">
+                            <input type="checkbox" class="hidden task-checkbox" data-weight="10">
+                            <div class="w-5 h-5 border-2 border-slate-300 rounded flex items-center justify-center bg-white transition-colors">
+                                <svg class="w-3 h-3 text-white hidden pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-sm text-slate-800">Drug Stability & Storage</h4>
+                            <p class="text-xs text-slate-500 mt-1">หลีกเลี่ยงยาที่ต้องแช่เย็น (Cold Chain) หากไม่สามารถคุมอุณหภูมิได้ หรือเตรียม Cool Box ที่มีประสิทธิภาพสูง</p>
+                        </div>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Result Box -->
+            <div id="result-box" class="hidden animate-fade-in mb-8">
+                <div class="bg-slate-800 text-white rounded-xl p-6 text-center shadow-lg border-2 border-sky-500">
+                    <div class="inline-block p-3 rounded-full bg-sky-900 mb-3">
+                        <i class="fa-solid fa-check-double text-2xl text-sky-400"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-1">Unit Ready for Deployment</h3>
+                    <p class="text-slate-400 text-sm mb-4">รายการยาผ่านเกณฑ์ Medical Protocol สำหรับพื้นที่อุทกภัย</p>
+                    <div class="flex justify-center gap-3">
+                        <button onclick="window.print()" class="bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-lg text-sm font-bold transition-colors">
+                            <i class="fa-solid fa-print mr-2"></i> Print Manifest
+                        </button>
+                        <button onclick="resetChecklist()" class="bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded-lg text-sm font-bold transition-colors">
+                            Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Poster Tab -->
+        <div id="poster" class="tab-content">
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden p-2">
+                <div class="flex justify-between items-center px-2 py-2 mb-2 border-b border-slate-100">
+                    <h2 class="font-bold text-slate-700"><i class="fa-solid fa-image mr-2 text-sky-500"></i>Reference Poster</h2>
+                    <a href="https://i.postimg.cc/K8WSqGwc/588558556-2031665454275486-777631619127433794-n.jpg" target="_blank" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 py-1 rounded-full transition-colors">
+                        <i class="fa-solid fa-expand mr-1"></i>View Original
+                    </a>
+                </div>
+                <div class="bg-slate-100 rounded-lg p-1 overflow-auto flex justify-center">
+                    <img src="https://i.postimg.cc/K8WSqGwc/588558556-2031665454275486-777631619127433794-n.jpg" 
+                         alt="Essential List of Medication for Flood Situation Poster" 
+                         class="max-w-full h-auto rounded shadow-sm border border-slate-200"
+                         loading="lazy">
+                </div>
+                <p class="text-xs text-center text-slate-400 mt-3 p-2">
+                    Case Study in Nopphitam District, Nakhon Si Thammarat, Thailand.
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-6 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-sm">พัฒนาจากงานวิจัย "Essential List of Medication for Flood Situation"</p>
+            <p class="text-xs text-gray-400 mt-2">กรณีศึกษา อำเภอนพพิตำ จังหวัดนครศรีธรรมราช | มหาวิทยาลัยวลัยลักษณ์</p>
+            <p class="text-xs text-gray-300 mt-2">ออกแบบและพัฒนาโดย เภสัชกรวิรุณ เวชศิริ | www.pharmconnection.net</p>
+        </div>
+    </footer>
+
+    <script>
+        // Medicine Data
+        const medicineData = [
+            // Mental and behavioural disorders
+            { id: 1, name: "Sodium valproate", dosage: "500 mg, enteric coated tablet", category: "05", categoryName: "โรคทางจิตเวชและพฤติกรรม", mainList: true, supportiveList: false },
+            
+            // Nervous system
+            { id: 2, name: "Aspirin", dosage: "81 mg, tablet", category: "06", categoryName: "โรคระบบประสาท", mainList: true, supportiveList: false },
+            { id: 3, name: "Dimenhydrinate", dosage: "50 mg, tablet", category: "06", categoryName: "โรคระบบประสาท", mainList: true, supportiveList: false },
+            { id: 4, name: "Domperidone", dosage: "10 mg, tablet", category: "06", categoryName: "โรคระบบประสาท", mainList: true, supportiveList: true },
+            { id: 5, name: "Hydroxyzine", dosage: "10 mg, tablet", category: "06", categoryName: "โรคระบบประสาท", mainList: true, supportiveList: true },
+            { id: 6, name: "Ibuprofen", dosage: "200 mg, tablet", category: "06", categoryName: "โรคระบบประสาท", mainList: true, supportiveList: true },
+            { id: 7, name: "Paracetamol", dosage: "500 mg, tablet", category: "06", categoryName: "โรคระบบประสาท", mainList: true, supportiveList: true },
+            
+            // Circulatory system
+            { id: 8, name: "Adrenaline", dosage: "1:1000, injection", category: "09", categoryName: "โรคระบบไหลเวียนโลหิต", mainList: true, supportiveList: false },
+            { id: 9, name: "Amlodipine", dosage: "10 mg, tablet", category: "09", categoryName: "โรคระบบไหลเวียนโลหิต", mainList: true, supportiveList: false },
+            { id: 10, name: "Aspirin", dosage: "81 mg, tablet", category: "09", categoryName: "โรคระบบไหลเวียนโลหิต", mainList: true, supportiveList: false },
+            { id: 11, name: "Atropine", dosage: "0.6 mg/ml, inj", category: "09", categoryName: "โรคระบบไหลเวียนโลหิต", mainList: true, supportiveList: false },
+            { id: 12, name: "Enalapril maleate", dosage: "5 mg, tablet", category: "09", categoryName: "โรคระบบไหลเวียนโลหิต", mainList: true, supportiveList: false },
+            { id: 13, name: "Enalapril maleate", dosage: "20 mg, tablet", category: "09", categoryName: "โรคระบบไหลเวียนโลหิต", mainList: true, supportiveList: false },
+            { id: 14, name: "Hydrochlorothiazide", dosage: "25 mg, tablet", category: "09", categoryName: "โรคระบบไหลเวียนโลหิต", mainList: true, supportiveList: false },
+            { id: 15, name: "Propranolol", dosage: "10 mg, tablet", category: "09", categoryName: "โรคระบบไหลเวียนโลหิต", mainList: true, supportiveList: false },
+            { id: 16, name: "Simvastatin", dosage: "40 mg, tablet", category: "09", categoryName: "โรคระบบไหลเวียนโลหิต", mainList: true, supportiveList: false },
+            
+            // Respiratory system
+            { id: 17, name: "Berodual", dosage: "Ipratropium Br + Fenoterol HBr (200 puff/10 ml, MDI)", category: "10", categoryName: "โรคระบบทางเดินหายใจ", mainList: true, supportiveList: false },
+            { id: 18, name: "Cetirizine HCl", dosage: "10 mg, tablet", category: "10", categoryName: "โรคระบบทางเดินหายใจ", mainList: true, supportiveList: true },
+            { id: 19, name: "Cetirizine HCl", dosage: "5 mg/5 ml, syrup", category: "10", categoryName: "โรคระบบทางเดินหายใจ", mainList: true, supportiveList: true },
+            { id: 20, name: "Chlorpheniramine maleate", dosage: "10 mg/ml, injection", category: "10", categoryName: "โรคระบบทางเดินหายใจ", mainList: true, supportiveList: false },
+            { id: 21, name: "Chlorpheniramine maleate", dosage: "2 mg/ml, syrup", category: "10", categoryName: "โรคระบบทางเดินหายใจ", mainList: true, supportiveList: true },
+            { id: 22, name: "Chlorpheniramine maleate", dosage: "4 mg, tablet", category: "10", categoryName: "โรคระบบทางเดินหายใจ", mainList: true, supportiveList: true },
+            { id: 23, name: "Glyceryl guaiacolate", dosage: "100 mg, tablet", category: "10", categoryName: "โรคระบบทางเดินหายใจ", mainList: true, supportiveList: true },
+            { id: 24, name: "Glyceryl guaiacolate", dosage: "100 mg/5 ml, syrup", category: "10", categoryName: "โรคระบบทางเดินหายใจ", mainList: true, supportiveList: true },
+            { id: 25, name: "Salbutamol", dosage: "200 dose, inhaler", category: "10", categoryName: "โรคระบบทางเดินหายใจ", mainList: true, supportiveList: false },
+            { id: 26, name: "Salbutamol", dosage: "2 mg/5ml (60 ml), syrup", category: "10", categoryName: "โรคระบบทางเดินหายใจ", mainList: true, supportiveList: true },
+            { id: 27, name: "Salbutamol", dosage: "5 mg/ml, respiratory solution", category: "10", categoryName: "โรคระบบทางเดินหายใจ", mainList: true, supportiveList: false },
+            
+            // Digestive system
+            { id: 28, name: "Aluminium + magnesium hydroxide", dosage: "tablet", category: "11", categoryName: "โรคระบบทางเดินอาหาร", mainList: true, supportiveList: true },
+            { id: 29, name: "Bisacodyl", dosage: "5 mg, tablet", category: "11", categoryName: "โรคระบบทางเดินอาหาร", mainList: true, supportiveList: true },
+            { id: 30, name: "Domperidone", dosage: "10 mg, tablet", category: "11", categoryName: "โรคระบบทางเดินอาหาร", mainList: true, supportiveList: true },
+            { id: 31, name: "Milk of magnesia (MOM)", dosage: "suspension", category: "11", categoryName: "โรคระบบทางเดินอาหาร", mainList: true, supportiveList: true },
+            { id: 32, name: "Omeprazole", dosage: "20 mg, tablet", category: "11", categoryName: "โรคระบบทางเดินอาหาร", mainList: true, supportiveList: true },
+            { id: 33, name: "Oral rehydration salts (ORS)", dosage: "powder", category: "11", categoryName: "โรคระบบทางเดินอาหาร", mainList: true, supportiveList: true },
+            
+            // Skin diseases
+            { id: 34, name: "Benzyl benzoate", dosage: "25 %w/v (emulsion)", category: "12", categoryName: "โรคผิวหนัง", mainList: true, supportiveList: true },
+            { id: 35, name: "Calamine", dosage: "60 ml, lotion", category: "12", categoryName: "โรคผิวหนัง", mainList: true, supportiveList: true },
+            { id: 36, name: "Clotrimazole", dosage: "0.1% (5g), cream", category: "12", categoryName: "โรคผิวหนัง", mainList: true, supportiveList: true },
+            { id: 37, name: "Mupirocin", dosage: "2%, ointment", category: "12", categoryName: "โรคผิวหนัง", mainList: true, supportiveList: true },
+            { id: 38, name: "Triamcinolone", dosage: "0.02%, cream", category: "12", categoryName: "โรคผิวหนัง", mainList: true, supportiveList: true },
+            { id: 39, name: "Triamcinolone", dosage: "0.10%, cream", category: "12", categoryName: "โรคผิวหนัง", mainList: true, supportiveList: true },
+            { id: 40, name: "Whitfield's ointment", dosage: "ointment", category: "12", categoryName: "โรคผิวหนัง", mainList: true, supportiveList: true },
+            
+            // Musculoskeletal system
+            { id: 41, name: "Ibuprofen", dosage: "200 mg, tablet", category: "13", categoryName: "โรคกระดูกและกล้ามเนื้อ", mainList: true, supportiveList: true },
+            
+            // Transport accidents
+            { id: 42, name: "Alcohol", dosage: "70%w/v (60 ml), solution", category: "20", categoryName: "อุบัติเหตุและการบาดเจ็บ", mainList: true, supportiveList: true },
+            { id: 43, name: "Amoxicillin", dosage: "125 mg/ml, syrup", category: "20", categoryName: "อุบัติเหตุและการบาดเจ็บ", mainList: true, supportiveList: true },
+            { id: 44, name: "Amoxicillin", dosage: "500 mg, capsule", category: "20", categoryName: "อุบัติเหตุและการบาดเจ็บ", mainList: true, supportiveList: true },
+            { id: 45, name: "Dicloxacillin", dosage: "250 mg, tablet", category: "20", categoryName: "อุบัติเหตุและการบาดเจ็บ", mainList: true, supportiveList: true },
+            { id: 46, name: "Paracetamol", dosage: "60 ml, syrup", category: "20", categoryName: "อุบัติเหตุและการบาดเจ็บ", mainList: true, supportiveList: true },
+            { id: 47, name: "Paracetamol", dosage: "500 mg, tablet", category: "20", categoryName: "อุบัติเหตุและการบาดเจ็บ", mainList: true, supportiveList: true },
+            { id: 48, name: "Povidone-iodine", dosage: "10% (15 ml), solution", category: "20", categoryName: "อุบัติเหตุและการบาดเจ็บ", mainList: true, supportiveList: true },
+            { id: 49, name: "NSS irrigation", dosage: "0.90%, solution", category: "20", categoryName: "อุบัติเหตุและการบาดเจ็บ", mainList: true, supportiveList: true }
+        ];
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-blue-600');
+                btn.classList.add('text-white', 'hover:bg-white/20');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to selected button
+            const activeBtn = document.getElementById('tab-' + tabName);
+            activeBtn.classList.add('bg-white', 'text-blue-600');
+            activeBtn.classList.remove('text-white', 'hover:bg-white/20');
+            
+            // Initialize charts when dashboard is shown
+            if (tabName === 'dashboard') {
+                setTimeout(initCharts, 100);
+            }
+        }
+
+        // Initialize charts
+        function initCharts() {
+            // Composition Chart
+            const ctx1 = document.getElementById('compositionChart');
+            if (ctx1 && !ctx1.chart) {
+                ctx1.chart = new Chart(ctx1.getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['รายการยาหลัก (Main List)', 'รายการยาสนับสนุน (Supportive List)'],
+                        datasets: [{
+                            data: [45, 31],
+                            backgroundColor: [
+                                'rgba(37, 99, 235, 0.8)',
+                                'rgba(20, 184, 166, 0.8)'
+                            ],
+                            borderColor: [
+                                'rgba(37, 99, 235, 1)',
+                                'rgba(20, 184, 166, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { position: 'bottom' }
+                        }
+                    }
+                });
+            }
+
+            // Disease Chart
+            const ctx2 = document.getElementById('diseaseChart');
+            if (ctx2 && !ctx2.chart) {
+                const diseaseCounts = {};
+                medicineData.forEach(med => {
+                    if (med.mainList) {
+                        diseaseCounts[med.categoryName] = (diseaseCounts[med.categoryName] || 0) + 1;
+                    }
+                });
+
+                const sortedDiseases = Object.entries(diseaseCounts)
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 5);
+
+                ctx2.chart = new Chart(ctx2.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: sortedDiseases.map(d => d[0]),
+                        datasets: [{
+                            label: 'จำนวนรายการยา',
+                            data: sortedDiseases.map(d => d[1]),
+                            backgroundColor: [
+                                'rgba(59, 130, 246, 0.7)',
+                                'rgba(249, 115, 22, 0.7)',
+                                'rgba(34, 197, 94, 0.7)',
+                                'rgba(236, 72, 153, 0.7)',
+                                'rgba(168, 85, 247, 0.7)'
+                            ],
+                            borderColor: [
+                                'rgb(59, 130, 246)',
+                                'rgb(249, 115, 22)',
+                                'rgb(34, 197, 94)',
+                                'rgb(236, 72, 153)',
+                                'rgb(168, 85, 247)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: { display: true, text: 'จำนวนรายการยา' }
+                            }
+                        },
+                        plugins: {
+                            legend: { display: false }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Render medicine cards
+        function renderMedicines(medicines = medicineData) {
+            const grid = document.getElementById('medicineGrid');
+            grid.innerHTML = medicines.map(med => `
+                <div class="medicine-card bg-white rounded-xl shadow-lg p-6 border-l-4 ${med.mainList ? 'border-blue-500' : 'border-teal-500'}">
+                    <div class="flex justify-between items-start mb-3">
+                        <h3 class="font-bold text-lg text-gray-800">${med.name}</h3>
+                        <div class="flex gap-1">
+                            ${med.mainList ? '<span class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full">Main</span>' : ''}
+                            ${med.supportiveList ? '<span class="text-xs bg-teal-100 text-teal-700 px-2 py-1 rounded-full">Support</span>' : ''}
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-2">${med.dosage}</p>
+                    <div class="flex items-center text-xs text-gray-500">
+                        <i class="fas fa-folder mr-1"></i>
+                        <span>${med.categoryName}</span>
+                    </div>
+                    <div class="mt-3 pt-3 border-t border-gray-100">
+                        <label class="flex items-center cursor-pointer hover:bg-gray-50 p-2 rounded">
+                            <input type="checkbox" class="medicine-checkbox mr-3" data-id="${med.id}" data-name="${med.name}" data-dosage="${med.dosage}" data-category="${med.categoryName}">
+                            <span class="text-sm text-gray-700">เลือกยานี้</span>
+                        </label>
+                    </div>
+                </div>
+            `).join('');
+            
+            // Re-attach event listeners to new checkboxes
+            document.querySelectorAll('.medicine-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', updateSelectedCount);
+            });
+        }
+
+        // Filter medicines
+        function filterMedicines() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const listFilter = document.getElementById('listFilter').value;
+
+            let filtered = medicineData.filter(med => {
+                const matchesSearch = med.name.toLowerCase().includes(searchTerm) || 
+                                     med.dosage.toLowerCase().includes(searchTerm);
+                const matchesCategory = !categoryFilter || med.category === categoryFilter;
+                const matchesList = !listFilter || 
+                                   (listFilter === 'main' && med.mainList) ||
+                                   (listFilter === 'supportive' && med.supportiveList);
+
+                return matchesSearch && matchesCategory && matchesList;
+            });
+
+            renderMedicines(filtered);
+        }
+
+        // Checklist Progress Logic
+        function updateProgress() {
+            const checkboxes = document.querySelectorAll('.task-checkbox');
+            const progressBar = document.getElementById('global-progress');
+            const totalPercentDisplay = document.getElementById('total-percent');
+            const resultBox = document.getElementById('result-box');
+
+            let totalWeight = 0;
+            let currentScore = 0;
+
+            checkboxes.forEach(box => {
+                const weight = parseInt(box.getAttribute('data-weight'));
+                totalWeight += weight;
+                if (box.checked) {
+                    currentScore += weight;
+                    box.closest('.check-item').classList.add('checked');
+                } else {
+                    box.closest('.check-item').classList.remove('checked');
+                }
+            });
+
+            const percent = Math.round((currentScore / totalWeight) * 100);
+            
+            // Update UI
+            progressBar.style.width = percent + '%';
+            totalPercentDisplay.textContent = percent + '%';
+
+            // Change color based on completion
+            if (percent < 50) {
+                progressBar.classList.remove('bg-sky-500', 'bg-green-500', 'bg-yellow-500');
+                progressBar.classList.add('bg-red-500');
+                totalPercentDisplay.classList.remove('text-sky-400', 'text-green-400');
+                totalPercentDisplay.classList.add('text-red-400');
+            } else if (percent < 100) {
+                progressBar.classList.remove('bg-red-500', 'bg-green-500', 'bg-sky-500');
+                progressBar.classList.add('bg-yellow-500');
+                totalPercentDisplay.classList.remove('text-red-400', 'text-green-400');
+                totalPercentDisplay.classList.add('text-yellow-400');
+            } else {
+                progressBar.classList.remove('bg-red-500', 'bg-yellow-500', 'bg-sky-500');
+                progressBar.classList.add('bg-green-500');
+                totalPercentDisplay.classList.remove('text-red-400', 'text-yellow-400');
+                totalPercentDisplay.classList.add('text-green-400');
+            }
+
+            // Show result if 100%
+            if (percent === 100) {
+                resultBox.classList.remove('hidden');
+                resultBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else {
+                resultBox.classList.add('hidden');
+            }
+        }
+
+        // Reset checklist
+        function resetChecklist() {
+            const checkboxes = document.querySelectorAll('.task-checkbox');
+            checkboxes.forEach(box => {
+                box.checked = false;
+            });
+            updateProgress();
+        }
+
+        // Event listeners
+        document.getElementById('searchInput').addEventListener('input', filterMedicines);
+        document.getElementById('categoryFilter').addEventListener('change', filterMedicines);
+        document.getElementById('listFilter').addEventListener('change', filterMedicines);
+
+        // Initialize checklist event listeners
+        document.querySelectorAll('.task-checkbox').forEach(box => {
+            box.addEventListener('change', updateProgress);
+        });
+
+        // Update selected count
+        function updateSelectedCount() {
+            const checkboxes = document.querySelectorAll('.medicine-checkbox:checked');
+            const count = checkboxes.length;
+            const countDisplay = document.getElementById('selectedCount');
+            const printBtn = document.getElementById('printBtn');
+            
+            countDisplay.textContent = count;
+            printBtn.disabled = count === 0;
+        }
+
+        // Print selected medicines
+        function printSelectedMedicines() {
+            const checkboxes = document.querySelectorAll('.medicine-checkbox:checked');
+            const selectedMedicines = Array.from(checkboxes).map(checkbox => {
+                const id = checkbox.getAttribute('data-id');
+                const name = checkbox.getAttribute('data-name');
+                const dosage = checkbox.getAttribute('data-dosage');
+                const category = checkbox.getAttribute('data-category');
+                return { id, name, dosage, category };
+            });
+
+            // Create print content
+            const printContent = `
+                <!DOCTYPE html>
+                <html lang="th">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>รายการยาที่เลือก - คู่มือยาสำหรับสถานการณ์น้ำท่วม</title>
+                    <style>
+                        body { font-family: 'Sarabun', sans-serif; margin: 20px; }
+                        .header { text-align: center; margin-bottom: 30px; }
+                        .medicine-item { margin-bottom: 15px; padding: 10px; border: 1px solid #ddd; }
+                        .medicine-name { font-weight: bold; font-size: 16px; }
+                        .medicine-dosage { color: #666; margin: 5px 0; }
+                        .medicine-category { color: #888; font-size: 14px; }
+                        .footer { margin-top: 30px; text-align: center; font-size: 12px; color: #666; }
+                        @media print { body { margin: 10px; } }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>รายการยาสำหรับหน่วยกู้ชีพ</h1>
+                        <p>สถานการณ์น้ำท่วม - คู่มือยาจำเป็น</p>
+                        <p>วันที่พิมพ์: ${new Date().toLocaleDateString('th-TH')}</p>
+                    </div>
+                    
+                    <div class="medicine-list">
+                        ${selectedMedicines.map((med, index) => `
+                            <div class="medicine-item">
+                                <div class="medicine-name">${index + 1}. ${med.name}</div>
+                                <div class="medicine-dosage">${med.dosage}</div>
+                                <div class="medicine-category">หมวดโรค: ${med.category}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div class="footer">
+                        <p>พัฒนาจากงานวิจัย "Essential List of Medication for Flood Situation"</p>
+                        <p>กรณีศึกษา อำเภอนพพิตำ จังหวัดนครศรีธรรมราช | มหาวิทยาลัยวลัยลักษณ์</p>
+                        <p>ออกแบบและพัฒนาโดย เภสัชกรวิรุณ เวชศิริ | www.pharmconnection.net</p>
+                    </div>
+                </body>
+                </html>
+            `;
+
+            // Open print window
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(printContent);
+            printWindow.document.close();
+            printWindow.focus();
+            printWindow.print();
+            printWindow.close();
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderMedicines();
+            initCharts();
+            updateProgress();
+            updateSelectedCount();
+        });
+    </script>
+</body>
+</html>

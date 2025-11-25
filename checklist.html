@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Team Flood Unit Checklist</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background-color: #f0f9ff; }
+        .check-item { transition: all 0.2s; }
+        .check-item:hover { background-color: #f8fafc; }
+        .check-item.checked { background-color: #effcf6; border-color: #22c55e; }
+        .progress-bar { transition: width 0.5s ease-in-out; }
+        
+        /* Custom Checkbox */
+        .custom-checkbox input:checked + div {
+            background-color: #0ea5e9; /* Sky-500 */
+            border-color: #0ea5e9;
+        }
+        .custom-checkbox input:checked + div svg {
+            display: block;
+        }
+
+        /* Tab Active State */
+        .tab-btn.active {
+            color: #0ea5e9;
+            border-bottom-color: #0ea5e9;
+            background-color: #f0f9ff;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-slate-800 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-3xl mx-auto px-4 pt-4 pb-2">
+            <div class="flex justify-between items-center mb-4">
+                <div>
+                    <h1 class="text-lg md:text-xl font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-user-doctor"></i> Medical Team Protocol
+                    </h1>
+                    <p class="text-slate-400 text-xs">Flood Situation Medication List</p>
+                </div>
+                <div class="text-right" id="progress-container">
+                    <div class="text-xs text-slate-400 uppercase tracking-wide">ความพร้อม</div>
+                    <div class="text-2xl font-bold text-sky-400" id="total-percent">0%</div>
+                </div>
+            </div>
+            
+            <!-- Navigation Tabs -->
+            <div class="flex space-x-1">
+                <button onclick="switchTab('checklist')" id="tab-checklist" class="tab-btn active flex-1 py-2 text-sm font-bold text-center border-b-4 border-transparent hover:text-sky-300 transition-colors rounded-t-lg bg-slate-700/50 text-white">
+                    <i class="fa-solid fa-list-check mr-2"></i>Protocol Checklist
+                </button>
+                <button onclick="switchTab('poster')" id="tab-poster" class="tab-btn flex-1 py-2 text-sm font-bold text-center border-b-4 border-transparent hover:text-sky-300 transition-colors rounded-t-lg bg-slate-700/50 text-slate-400">
+                    <i class="fa-solid fa-image mr-2"></i>Original Poster
+                </button>
+            </div>
+        </div>
+        
+        <!-- Progress Bar (Visible only on Checklist tab) -->
+        <div id="header-progress-bar" class="w-full bg-slate-900 h-1.5">
+            <div id="global-progress" class="bg-sky-500 h-1.5 progress-bar" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-3xl mx-auto w-full px-4 py-6 pb-24">
+
+        <!-- VIEW 1: CHECKLIST -->
+        <div id="view-checklist" class="animate-fade-in">
+            <!-- Role Badge -->
+            <div class="flex justify-end mb-4">
+                <span class="inline-flex items-center rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-700/10">
+                    สำหรับแพทย์/เภสัชกร
+                </span>
+            </div>
+
+            <!-- Section 1: Epidemiology & Triage Logic -->
+            <section class="mb-8">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-8 h-8 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-sm">1</div>
+                    <h3 class="text-lg font-bold text-slate-700">เกณฑ์ระบาดวิทยาและคัดกรอง (Triage Logic)</h3>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-slate-200">
+                    <!-- 1.1 Respiratory Priority -->
+                    <label class="check-item flex p-4 border-b border-slate-100 cursor-pointer hover:bg-sky-50">
+                        <div class="custom-checkbox pt-1 mr-4">
+                            <input type="checkbox" class="hidden task-checkbox" data-weight="20">
+                            <div class="w-5 h-5 border-2 border-slate-300 rounded flex items-center justify-center bg-white transition-colors">
+                                <svg class="w-3 h-3 text-white hidden pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2">
+                                <h4 class="font-bold text-sm text-slate-800">Prioritize Respiratory Diseases</h4>
+                                <span class="text-[10px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded font-bold">High Priority</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">ยืนยันการจัดเตรียมยาพ่น (Bronchodilators) และยาแก้แพ้เป็นลำดับแรก เนื่องจากเป็นกลุ่มโรคอันดับ 1 ในภาวะน้ำท่วม</p>
+                        </div>
+                    </label>
+
+                    <!-- 1.2 Target Population -->
+                    <label class="check-item flex p-4 cursor-pointer">
+                        <div class="custom-checkbox pt-1 mr-4">
+                            <input type="checkbox" class="hidden task-checkbox" data-weight="10">
+                            <div class="w-5 h-5 border-2 border-slate-300 rounded flex items-center justify-center bg-white transition-colors">
+                                <svg class="w-3 h-3 text-white hidden pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-sm text-slate-800">Pediatric & Geriatric Formulations</h4>
+                            <p class="text-xs text-slate-500 mt-1">คัดเลือกยาน้ำเชื่อม (Syrup/Suspension) สำหรับเด็ก และยาเม็ดที่บดเคี้ยวได้สำหรับผู้สูงอายุ ครอบคลุม Main List</p>
+                        </div>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Section 2: Essential Formulary (Clinical) -->
+            <section class="mb-8">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-8 h-8 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-sm">2</div>
+                    <h3 class="text-lg font-bold text-slate-700">บัญชียาหลักและยาช่วยชีวิต (Essential Formulary)</h3>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-slate-200">
+                    <!-- 2.1 Emergency & Anaphylaxis -->
+                    <label class="check-item flex p-4 border-b border-slate-100 cursor-pointer">
+                        <div class="custom-checkbox pt-1 mr-4">
+                            <input type="checkbox" class="hidden task-checkbox" data-weight="20">
+                            <div class="w-5 h-5 border-2 border-slate-300 rounded flex items-center justify-center bg-white transition-colors">
+                                <svg class="w-3 h-3 text-white hidden pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-sm text-slate-800">Emergency Kit (Shock/Anaphylaxis)</h4>
+                            <p class="text-xs text-slate-500 mt-1">มี Adrenaline, Atropine พร้อมใช้งานสำหรับเหตุฉุกเฉิน (แมลงสัตว์กัดต่อย/หอบหืดรุนแรง)</p>
+                        </div>
+                    </label>
+
+                    <!-- 2.2 Infectious Disease -->
+                    <label class="check-item flex p-4 border-b border-slate-100 cursor-pointer">
+                        <div class="custom-checkbox pt-1 mr-4">
+                            <input type="checkbox" class="hidden task-checkbox" data-weight="15">
+                            <div class="w-5 h-5 border-2 border-slate-300 rounded flex items-center justify-center bg-white transition-colors">
+                                <svg class="w-3 h-3 text-white hidden pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-sm text-slate-800">Infection Control (Dirty Wounds)</h4>
+                            <p class="text-xs text-slate-500 mt-1">Antibiotics ครอบคลุม Skin/Soft tissue infection (Dicloxacillin, Amoxicillin) และน้ำเกลือ (NSS) ปริมาณมาก</p>
+                        </div>
+                    </label>
+
+                    <!-- 2.3 Chronic Disease Continuity -->
+                    <label class="check-item flex p-4 cursor-pointer">
+                        <div class="custom-checkbox pt-1 mr-4">
+                            <input type="checkbox" class="hidden task-checkbox" data-weight="15">
+                            <div class="w-5 h-5 border-2 border-slate-300 rounded flex items-center justify-center bg-white transition-colors">
+                                <svg class="w-3 h-3 text-white hidden pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-sm text-slate-800">NCDs Continuity Care</h4>
+                            <p class="text-xs text-slate-500 mt-1">สำรองยาโรคเรื้อรัง (HT, DLP, Epilepsy) อย่างน้อย 5-7 วัน สำหรับผู้ป่วยที่ขาดยา (Amlodipine, Sodium Valproate)</p>
+                        </div>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Section 3: Field Operations (Logistics) -->
+            <section class="mb-8">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-8 h-8 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-sm">3</div>
+                    <h3 class="text-lg font-bold text-slate-700">การบริหารจัดการยาในภาคสนาม (Field Logistics)</h3>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-slate-200">
+                    <!-- 3.1 Packaging -->
+                    <label class="check-item flex p-4 border-b border-slate-100 cursor-pointer">
+                        <div class="custom-checkbox pt-1 mr-4">
+                            <input type="checkbox" class="hidden task-checkbox" data-weight="10">
+                            <div class="w-5 h-5 border-2 border-slate-300 rounded flex items-center justify-center bg-white transition-colors">
+                                <svg class="w-3 h-3 text-white hidden pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-sm text-slate-800">Waterproof & Labeling</h4>
+                            <p class="text-xs text-slate-500 mt-1">ยาบรรจุในซองซิปกันน้ำ 100% พร้อมฉลากยาที่ชัดเจน (ป้องกันฉลากเปื่อยยุ่ยเมื่อโดนน้ำ)</p>
+                        </div>
+                    </label>
+
+                    <!-- 3.2 Stability -->
+                    <label class="check-item flex p-4 cursor-pointer">
+                        <div class="custom-checkbox pt-1 mr-4">
+                            <input type="checkbox" class="hidden task-checkbox" data-weight="10">
+                            <div class="w-5 h-5 border-2 border-slate-300 rounded flex items-center justify-center bg-white transition-colors">
+                                <svg class="w-3 h-3 text-white hidden pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-sm text-slate-800">Drug Stability & Storage</h4>
+                            <p class="text-xs text-slate-500 mt-1">หลีกเลี่ยงยาที่ต้องแช่เย็น (Cold Chain) หากไม่สามารถคุมอุณหภูมิได้ หรือเตรียม Cool Box ที่มีประสิทธิภาพสูง</p>
+                        </div>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Result Box -->
+            <div id="result-box" class="hidden animate-fade-in mb-8">
+                <div class="bg-slate-800 text-white rounded-xl p-6 text-center shadow-lg border-2 border-sky-500">
+                    <div class="inline-block p-3 rounded-full bg-sky-900 mb-3">
+                        <i class="fa-solid fa-check-double text-2xl text-sky-400"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-1">Unit Ready for Deployment</h3>
+                    <p class="text-slate-400 text-sm mb-4">รายการยาผ่านเกณฑ์ Medical Protocol สำหรับพื้นที่อุทกภัย</p>
+                    <div class="flex justify-center gap-3">
+                        <button onclick="window.print()" class="bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-lg text-sm font-bold transition-colors">
+                            <i class="fa-solid fa-print mr-2"></i> Print Manifest
+                        </button>
+                        <button onclick="location.reload()" class="bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded-lg text-sm font-bold transition-colors">
+                            Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 2: POSTER PRESENTATION -->
+        <div id="view-poster" class="hidden animate-fade-in">
+             <div class="bg-white rounded-xl shadow-lg overflow-hidden p-2">
+                <div class="flex justify-between items-center px-2 py-2 mb-2 border-b border-slate-100">
+                    <h2 class="font-bold text-slate-700"><i class="fa-solid fa-image mr-2 text-sky-500"></i>Reference Poster</h2>
+                    <a href="https://i.postimg.cc/K8WSqGwc/588558556-2031665454275486-777631619127433794-n.jpg" target="_blank" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 py-1 rounded-full transition-colors">
+                        <i class="fa-solid fa-expand mr-1"></i>View Original
+                    </a>
+                </div>
+                <div class="bg-slate-100 rounded-lg p-1 overflow-auto flex justify-center">
+                    <img src="https://i.postimg.cc/K8WSqGwc/588558556-2031665454275486-777631619127433794-n.jpg" 
+                         alt="Essential List of Medication for Flood Situation Poster" 
+                         class="max-w-full h-auto rounded shadow-sm border border-slate-200"
+                         loading="lazy">
+                </div>
+                <p class="text-xs text-center text-slate-400 mt-3 p-2">
+                    Case Study in Nopphitam District, Nakhon Si Thammarat, Thailand.
+                </p>
+             </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-6 text-center mt-auto">
+        <p class="text-slate-500 text-xs">Developed based on flood medication research study (Nopphitam Model)</p>
+        <div class="mt-2 text-slate-400 text-[10px]">ออกแบบโดยเภสัชกรวิรุณ เวชศิริ | www.pharmconnection.net</div>
+    </footer>
+
+    <!-- Logic Script -->
+    <script>
+        const checkboxes = document.querySelectorAll('.task-checkbox');
+        const progressBar = document.getElementById('global-progress');
+        const headerProgressBar = document.getElementById('header-progress-bar');
+        const progressContainer = document.getElementById('progress-container');
+        const totalPercentDisplay = document.getElementById('total-percent');
+        const resultBox = document.getElementById('result-box');
+
+        // Tab Switching Logic
+        function switchTab(tabName) {
+            // Hide all views
+            document.getElementById('view-checklist').classList.add('hidden');
+            document.getElementById('view-poster').classList.add('hidden');
+            
+            // Show selected view
+            document.getElementById('view-' + tabName).classList.remove('hidden');
+
+            // Reset Tab Styles
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active', 'text-white', 'bg-slate-800'); // Remove active styles
+                btn.classList.add('text-slate-400'); // Set inactive text color
+                
+                // Keep the bg on inactive tabs subtle (handled by default class)
+            });
+
+            // Set Active Tab Style
+            const activeBtn = document.getElementById('tab-' + tabName);
+            activeBtn.classList.add('active');
+            activeBtn.classList.remove('text-slate-400');
+
+            // Toggle Progress Bar Visibility (Only show on checklist)
+            if (tabName === 'checklist') {
+                headerProgressBar.classList.remove('invisible');
+                progressContainer.style.opacity = '1';
+            } else {
+                headerProgressBar.classList.add('invisible');
+                progressContainer.style.opacity = '0.3';
+            }
+        }
+
+        function updateProgress() {
+            let totalWeight = 0;
+            let currentScore = 0;
+
+            checkboxes.forEach(box => {
+                const weight = parseInt(box.getAttribute('data-weight'));
+                totalWeight += weight;
+                if (box.checked) {
+                    currentScore += weight;
+                    box.closest('.check-item').classList.add('checked');
+                } else {
+                    box.closest('.check-item').classList.remove('checked');
+                }
+            });
+
+            const percent = Math.round((currentScore / totalWeight) * 100);
+            
+            // Update UI
+            progressBar.style.width = percent + '%';
+            totalPercentDisplay.textContent = percent + '%';
+
+            // Change color based on completion
+            if (percent < 50) {
+                progressBar.classList.remove('bg-sky-500', 'bg-green-500', 'bg-yellow-500');
+                progressBar.classList.add('bg-red-500');
+                totalPercentDisplay.classList.remove('text-sky-400', 'text-green-400');
+                totalPercentDisplay.classList.add('text-red-400');
+            } else if (percent < 100) {
+                progressBar.classList.remove('bg-red-500', 'bg-green-500', 'bg-sky-500');
+                progressBar.classList.add('bg-yellow-500');
+                totalPercentDisplay.classList.remove('text-red-400', 'text-green-400');
+                totalPercentDisplay.classList.add('text-yellow-400');
+            } else {
+                progressBar.classList.remove('bg-red-500', 'bg-yellow-500', 'bg-sky-500');
+                progressBar.classList.add('bg-green-500');
+                totalPercentDisplay.classList.remove('text-red-400', 'text-yellow-400');
+                totalPercentDisplay.classList.add('text-green-400');
+            }
+
+            // Show result if 100%
+            if (percent === 100) {
+                resultBox.classList.remove('hidden');
+                resultBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else {
+                resultBox.classList.add('hidden');
+            }
+        }
+
+        checkboxes.forEach(box => {
+            box.addEventListener('change', updateProgress);
+        });
+    </script>
+</body>
+</html>
